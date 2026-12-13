@@ -17,6 +17,11 @@
     if (window.GbdState.overlayObserver) return;
 
     window.GbdState.overlayObserver = new MutationObserver(() => {
+      if (window.GbdState.isDeleting) {
+        window.updateArrowVisibility();
+        return;
+      }
+
       // Manage options menu injection inside cdk-overlay-pane elements
       const overlayPanes = document.querySelectorAll(".cdk-overlay-pane");
       overlayPanes.forEach((pane) => {
@@ -26,8 +31,9 @@
 
         const selectBtn = menuContent.querySelector(".gbd-select-menu-item");
         if (!selectBtn) {
-          const deleteBtn = menuContent.querySelector('[data-test-id="delete-button"]') ||
-                            menuContent.querySelector('button[aria-label*="delete"]') ||
+          const deleteBtn = (typeof window.findDeleteMenuItem === "function" && window.findDeleteMenuItem(menuContent)) ||
+                            menuContent.querySelector('[data-test-id="delete-button"]') ||
+                            menuContent.querySelector('button[aria-label*="delete" i]') ||
                             menuContent.querySelector('button.delete-btn');
 
           if (deleteBtn) {
@@ -61,8 +67,9 @@
 
   // Inject Select/Deselect button into the options menu content under the Delete button
   const injectSelectMenuItem = (menuContent) => {
-    const deleteBtn = menuContent.querySelector('[data-test-id="delete-button"]') ||
-                      menuContent.querySelector('button[aria-label*="delete"]') ||
+    const deleteBtn = (typeof window.findDeleteMenuItem === "function" && window.findDeleteMenuItem(menuContent)) ||
+                      menuContent.querySelector('[data-test-id="delete-button"]') ||
+                      menuContent.querySelector('button[aria-label*="delete" i]') ||
                       menuContent.querySelector('button.delete-btn');
 
     if (!deleteBtn) return;
